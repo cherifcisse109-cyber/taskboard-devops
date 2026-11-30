@@ -3,16 +3,12 @@
 # Version de runtime Node injectee par Jenkins (build parallele 18 / 20 / 22)
 ARG NODE_VERSION=20
 
-# ---------- Stage 1 : build + tests unitaires ----------
+# ---------- Stage 1 : tests unitaires ----------
 FROM node:${NODE_VERSION}-alpine AS build
 WORKDIR /app
-COPY package.json ./
-# Aucune dependance externe : npm ci/install reste rapide, mais la couche
-# est conservee pour profiter du cache Docker si des dependances sont ajoutees.
-RUN npm install --omit=dev --no-audit --no-fund
-COPY server.js ./
+COPY package.json server.js ./
 COPY test ./test
-# Le build echoue si les tests unitaires echouent
+# L'application utilise uniquement les modules integres a Node.js.
 RUN npm test
 
 # ---------- Stage 2 : image runtime minimale ----------
