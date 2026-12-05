@@ -63,3 +63,7 @@ assert.strictEqual(del.status, 204);
 const again = await fetch(`${base}/todos/${created.id}`, { method: 'DELETE' });
 assert.strictEqual(again.status, 404);
 });
+test('DELETE /todos/:id inexistant retourne 404', async () => {
+  const res = await fetch(`${base}/todos/999999`, { method: 'DELETE' });
+  assert.strictEqual(res.status, 404);
+});
