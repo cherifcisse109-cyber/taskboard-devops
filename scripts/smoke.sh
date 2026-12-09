@@ -12,13 +12,14 @@ FAILED=0
 check() { # nom, commande de test (evaluee),
   local name="$1"; shift
   if "$@" >/dev/null 2>&1; then
-    echo "[PASSED] $name" | tee -a "$OUT"
+    echo "[PASSED] $name" >> "$OUT"
+    [ "$OUT" != "/dev/stdout" ] && echo "[PASSED] $name"
   else
-    echo "[FAILED] $name" | tee -a "$OUT"
+    echo "[FAILED] $name" >> "$OUT"
+    [ "$OUT" != "/dev/stdout" ] && echo "[FAILED] $name"
     FAILED=1
   fi
 }
-
 http_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$@"; }
 
 expect_code() { # code attendu, args curl
@@ -36,10 +37,12 @@ echo "== Smoke test sur $BASE_URL ($(date -u +%FT%TZ)) ==" | tee -a "$OUT"
 
 check "GET /health -> 200"            expect_code 200 "$BASE_URL/health"
 check "GET /version -> 200"           expect_code 200 "$BASE_URL/version"
+check "GET /version contient version" bash -c "curl -s --max-time 5 '$BASE_URL/version' | grep -q '\"version\"'"
 check "GET /health contient UP"       bash -c "curl -s --max-time 5 '$BASE_URL/health' | grep -q '\"UP\"'"
 check "POST /todos valide -> 201"     expect_code 201 -X POST -H 'Content-Type: application/json' -d '{"title":"smoke"}' "$BASE_URL/todos"
 check "POST /todos invalide -> 400"   expect_code 400 -X POST -H 'Content-Type: application/json' -d '{}' "$BASE_URL/todos"
 check "GET /todos -> 200"             expect_code 200 "$BASE_URL/todos"
+check "GET /nope -> 404"              expect_code 404 "$BASE_URL/nope"
 
 if [ "${SMOKE_FORCE_FAIL:-0}" = "1" ]; then
   check "Cas force en echec (demo) GET /inexistant -> 200" expect_code 200 "$BASE_URL/inexistant"
