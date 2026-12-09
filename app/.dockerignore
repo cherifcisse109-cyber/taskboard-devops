@@ -1,5 +1,11 @@
 node_modules
-npm-debug.log
+npm-debug.log*
+.npm
+*.log
+coverage
+artifacts
+*.tar.gz
+.env*
 .git
 .gitignore
 Dockerfile
